@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feedo | Food Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-tr from-rose-500 to-yellow-400 flex items-center justify-center text-white font-bold">F</div>
+        <div>
+          <h1 class="text-lg font-semibold">Feedo</h1>
+          <p class="text-xs text-gray-500">Fast, fresh food delivery</p>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-4">
+        <a class="text-sm hover:text-rose-600" href="#menu">Menu</a>
+        <a class="text-sm hover:text-rose-600" href="#offers">Offers</a>
+        <a class="text-sm hover:text-rose-600" href="#contact">Contact</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <button class="hidden sm:inline-block px-3 py-1.5 border rounded-md text-sm">Login</button>
+        <button id="cartBtn" class="relative flex items-center gap-2 px-3 py-2 border rounded-md">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M3 3h2l.4 2M7 13h10l4-8H5.4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="text-sm">Cart</span>
+          <span id="cartCount" class="absolute -top-2 -right-2 bg-rose-500 text-white text-xs px-2 rounded-full hidden">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center mb-8">
+      <div class="md:col-span-2">
+        <h2 class="text-3xl font-extrabold">Fresh food — delivered fast</h2>
+        <p class="mt-2 text-gray-600">Choose from a curated list of local favourites. Secure payment, friendly delivery.</p>
+
+        <div class="mt-4 flex gap-3 flex-wrap">
+          <input id="searchInput" placeholder="Search dishes, e.g. biryani" class="px-4 py-2 rounded-lg w-full sm:w-72 border" />
+          <select id="filterSelect" class="px-3 py-2 border rounded-lg">
+            <option value="all">All</option>
+            <option value="veg">Veg</option>
+            <option value="non-veg">Non-Veg</option>
+            <option value="pizza">Pizza</option>
+            <option value="biryani">Biryani</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="hidden md:block bg-white rounded-2xl p-4 shadow">
+        <h3 class="font-semibold">Today's Offer</h3>
+        <p class="text-sm text-gray-500">Free delivery for orders above ₹299.</p>
+        <div class="mt-4 text-sm text-gray-600">Fastest delivery: 20–35 mins</div>
+      </div>
+    </section>
+
+    <section id="menu">
+      <h3 class="text-xl font-semibold mb-4">Menu</h3>
+      <div id="menuList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <section id="offers" class="mt-10">
+      <h3 class="text-xl font-semibold mb-3">Offers & info</h3>
+      <div class="bg-white p-4 rounded-lg shadow-sm">
+        <ul class="list-disc pl-5 text-sm text-gray-700">
+          <li>Contactless delivery available</li>
+          <li>Secure payments via popular gateways</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="contact" class="mt-10">
+      <h3 class="text-xl font-semibold mb-3">Contact</h3>
+      <div class="bg-white p-4 rounded-lg shadow-sm">
+        <p class="text-sm text-gray-600">Questions? Email <a class="text-rose-600">support@feedo.example</a> or call +91 90000 00000.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t bg-white">
+    <div class="max-w-6xl mx-auto px-4 py-6 text-sm text-gray-500">© <span id="year"></span> Feedo — Built with ❤️</div>
+  </footer>
+
+  <script>
+    const products = [
+      { id: 1, name: "Margherita Pizza", desc: "Classic cheese & tomato", price: 199, tags: ["veg", "pizza"] },
+      { id: 2, name: "Paneer Butter Masala", desc: "Creamy tomato gravy", price: 179, tags: ["veg", "north"] },
+      { id: 3, name: "Chicken Biryani", desc: "Aromatic basmati, spicy raita", price: 249, tags: ["non-veg", "biryani"] },
+      { id: 4, name: "Veg Thali", desc: "Homestyle thali with 3 sides", price: 149, tags: ["veg", "thali"] },
+      { id: 5, name: "Cold Coffee", desc: "Iced blended cold coffee", price: 99, tags: ["beverage"] },
+    ];
+
+    const menuList = document.getElementById('menuList');
+    const searchInput = document.getElementById('searchInput');
+    const filterSelect = document.getElementById('filterSelect');
+    const cartCount = document.getElementById('cartCount');
+    const year = document.getElementById('year');
+    year.textContent = new Date().getFullYear();
+
+    let cart = [];
+
+    function renderMenu() {
+      const query = searchInput.value.toLowerCase();
+      const filter = filterSelect.value;
+
+      menuList.innerHTML = '';
+      const filtered = products.filter(p => {
+        if (filter !== 'all' && !p.tags.includes(filter)) return false;
+        if (!query) return true;
+        return p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+      });
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl shadow-sm p-4 flex flex-col justify-between';
+        card.innerHTML = `
+          <div>
+            <h3 class="font-semibold">${item.name}</h3>
+            <p class="text-sm text-gray-500">${item.desc}</p>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <div class="text-sm font-medium">₹${item.price}</div>
+            <button class="px-3 py-2 rounded-lg bg-rose-500 text-white text-sm shadow">Add</button>
+          </div>
+        `;
+        card.querySelector('button').onclick = () => addToCart(item);
+        menuList.appendChild(card);
+      });
+    }
+
+    function addToCart(item) {
+      const found = cart.find(p => p.id === item.id);
+      if (found) found.qty++; else cart.push({ ...item, qty: 1 });
+      updateCartCount();
+      alert(`${item.name} added to cart`);
+    }
+
+    function updateCartCount() {
+      const total = cart.reduce((s, i) => s + i.qty, 0);
+      cartCount.textContent = total;
+      cartCount.classList.toggle('hidden', total === 0);
+    }
+
+    searchInput.addEventListener('input', renderMenu);
+    filterSelect.addEventListener('change', renderMenu);
+    renderMenu();
+  </script>
+</body>
+</html>
